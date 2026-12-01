@@ -1,0 +1,24 @@
+{
+  "manifestVersion": 2,
+  "id": "zpl-viewer",
+  "name": "ZPL Viewer",
+  "version": "0.1.0",
+  "description": "Preview Zebra ZPL labels offline, side by side with the code.",
+  "license": "MIT",
+  "engines": {
+    "orca": ">=1.4.248"
+  },
+  "execution": "sandboxed-ui",
+  "pluginApi": 1,
+  "contributes": {
+    "customEditors": [
+      {
+        "id": "zpl-viewer",
+        "title": "ZPL Viewer",
+        "extensions": [".zpl"],
+        "entry": "editor/main.ts",
+        "frame": "isolated"
+      }
+    ]
+  }
+}
