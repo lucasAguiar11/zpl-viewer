@@ -4,9 +4,14 @@
 
 An [Orca](https://orca.dev) plugin that opens `.zpl` files (Zebra Programming Language) with the code on the left, syntax-highlighted, and the rendered labels on the right, updating as you type.
 
-Rendering runs offline inside Orca: no label data leaves your machine. Set the label size and print density in the toolbar; Orca remembers them. Cmd/Ctrl+F searches the code (Cmd/Ctrl+G for the next match), with replace.
+Rendering runs offline inside Orca: no label data leaves your machine.
 
-Try it on [`examples/shipping.zpl`](examples/shipping.zpl).
+- **Label size:** taken from `^PW`/`^LL` when the file sets them; otherwise from the toolbar, which Orca remembers. Pick the printer density there.
+- **Sample data:** templates with `{{placeholders}}` get one field per name above the code. The values fill only the preview, are kept by name, and the file keeps its placeholders.
+- **Zoom like a PDF:** 100% is the label's real size. Use the `−` / `+` buttons, pinch or Ctrl+wheel, or click the preview and press `+` `-` `0` (fit) `1` (100%). Drag to move around.
+- **Search:** Cmd/Ctrl+F, with replace.
+
+Try it on [`examples/shipping.zpl`](examples/shipping.zpl) and [`examples/product-template.zpl`](examples/product-template.zpl).
 
 ## Install
 

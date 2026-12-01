@@ -4,7 +4,7 @@
   "id": "zpl-viewer",
   "name": "ZPL Viewer",
   "version": "0.1.0",
-  "description": "Preview Zebra ZPL labels offline as you type, with syntax highlighting and search, side by side with the code.",
+  "description": "Preview Zebra ZPL labels offline as you type: syntax highlighting, search, PDF-style zoom and sample data for template placeholders.",
   "author": {
     "name": "Lucas Aguiar",
     "url": "https://github.com/lucasAguiar11"
@@ -40,6 +40,18 @@
       "path": "images/search-light.png",
       "alt": "The search panel open above the ZPL code with a match highlighted, light theme",
       "caption": "Find and replace with Cmd/Ctrl+F",
+      "theme": "light"
+    },
+    {
+      "path": "images/template-dark.png",
+      "alt": "A product label template whose placeholders are filled with sample data in the preview, dark theme",
+      "caption": "Sample data for {{placeholders}}, without touching the file",
+      "theme": "dark"
+    },
+    {
+      "path": "images/template-light.png",
+      "alt": "A product label template whose placeholders are filled with sample data in the preview, light theme",
+      "caption": "Sample data for {{placeholders}}, without touching the file",
       "theme": "light"
     }
   ],
