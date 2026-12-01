@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2b3445"/>
+      <stop offset="1" stop-color="#151a24"/>
+    </linearGradient>
+  </defs>
+  <rect width="256" height="256" rx="56" fill="url(#bg)"/>
+  <rect x="52" y="36" width="152" height="184" rx="14" fill="#fff"/>
+  <g fill="#151a24">
+    <rect x="74" y="62" width="8" height="78"/>
+    <rect x="88" y="62" width="4" height="78"/>
+    <rect x="98" y="62" width="12" height="78"/>
+    <rect x="116" y="62" width="4" height="78"/>
+    <rect x="126" y="62" width="8" height="78"/>
+    <rect x="140" y="62" width="4" height="78"/>
+    <rect x="150" y="62" width="12" height="78"/>
+    <rect x="168" y="62" width="4" height="78"/>
+    <rect x="176" y="62" width="6" height="78"/>
+  </g>
+  <text x="128" y="196" text-anchor="middle" font-family="SF Mono, Menlo, ui-monospace, monospace" font-size="40" font-weight="800" fill="#151a24" letter-spacing="2">ZPL</text>
+  <rect x="74" y="152" width="108" height="4" rx="2" fill="#3b82f6"/>
+</svg>

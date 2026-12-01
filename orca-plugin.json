@@ -1,10 +1,48 @@
 {
+  "$schema": "https://raw.githubusercontent.com/stablyai/orca/main/docs/schemas/plugins/orca-plugin.v2.schema.json",
   "manifestVersion": 2,
   "id": "zpl-viewer",
   "name": "ZPL Viewer",
   "version": "0.1.0",
-  "description": "Preview Zebra ZPL labels offline, side by side with the code.",
+  "description": "Preview Zebra ZPL labels offline as you type, with syntax highlighting and search, side by side with the code.",
+  "author": {
+    "name": "Lucas Aguiar",
+    "url": "https://github.com/lucasAguiar11"
+  },
+  "repository": "https://github.com/lucasAguiar11/zpl-viewer",
+  "homepage": "https://github.com/lucasAguiar11/zpl-viewer#readme",
   "license": "MIT",
+  "icon": "images/icon.png",
+  "cover": {
+    "path": "images/cover.png",
+    "alt": "A ZPL shipping label: highlighted code on the left, the rendered label on the right"
+  },
+  "screenshots": [
+    {
+      "path": "images/editor-dark.png",
+      "alt": "ZPL code with syntax highlighting beside the rendered 4x6 inch label, dark theme",
+      "caption": "Code and label side by side, updated as you type",
+      "theme": "dark"
+    },
+    {
+      "path": "images/editor-light.png",
+      "alt": "ZPL code with syntax highlighting beside the rendered 4x6 inch label, light theme",
+      "caption": "Code and label side by side, updated as you type",
+      "theme": "light"
+    },
+    {
+      "path": "images/search-dark.png",
+      "alt": "The search panel open above the ZPL code with a match highlighted, dark theme",
+      "caption": "Find and replace with Cmd/Ctrl+F",
+      "theme": "dark"
+    },
+    {
+      "path": "images/search-light.png",
+      "alt": "The search panel open above the ZPL code with a match highlighted, light theme",
+      "caption": "Find and replace with Cmd/Ctrl+F",
+      "theme": "light"
+    }
+  ],
   "engines": {
     "orca": ">=1.4.248"
   },

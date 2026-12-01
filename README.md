@@ -1,10 +1,16 @@
 # ZPL Viewer
 
+![ZPL Viewer: highlighted ZPL code beside the rendered label](images/cover.png)
+
 An [Orca](https://orca.dev) plugin that opens `.zpl` files (Zebra Programming Language) with the code on the left, syntax-highlighted, and the rendered labels on the right, updating as you type.
 
 Rendering runs offline inside Orca: no label data leaves your machine. Set the label size and print density in the toolbar; Orca remembers them. Cmd/Ctrl+F searches the code (Cmd/Ctrl+G for the next match), with replace.
 
 Try it on [`examples/shipping.zpl`](examples/shipping.zpl).
+
+## Install
+
+[Open in Orca](https://orca.dev/plugins/lucasaguiar11.zpl-viewer?catalog=community), or in Orca: Settings → Plugins → search for **ZPL Viewer** in the community catalog. To try it from a clone: `orca plugin dev load .`.
 
 ## Develop
 
