@@ -1,0 +1,165 @@
+html,
+body {
+  margin: 0;
+  height: 100%;
+}
+
+body {
+  font: 13px var(--orca-font-sans, system-ui, sans-serif);
+  color: var(--orca-foreground);
+  background: var(--orca-background);
+}
+
+#root {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+}
+
+header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  padding: 6px 12px;
+  border-bottom: 1px solid var(--orca-border);
+}
+
+input,
+select {
+  font: inherit;
+  color: inherit;
+  background: var(--orca-background);
+  border: 1px solid var(--orca-input);
+  border-radius: var(--orca-radius);
+  padding: 2px 4px;
+}
+
+input {
+  width: 5em;
+}
+
+#status {
+  margin-left: auto;
+  color: var(--orca-muted-foreground);
+}
+
+#status.error {
+  color: var(--orca-destructive);
+}
+
+main {
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  min-height: 0;
+}
+
+#code {
+  min-height: 0;
+  border-right: 1px solid var(--orca-border);
+}
+
+#code .cm-editor {
+  height: 100%;
+  color: inherit;
+  background: transparent;
+}
+
+#code .cm-editor.cm-focused {
+  outline: none;
+}
+
+#code .cm-scroller {
+  font: 13px var(--orca-font-mono, ui-monospace, monospace);
+}
+
+#code .cm-gutters {
+  color: var(--orca-muted-foreground);
+  background: transparent;
+  border-right: 0;
+}
+
+#code .cm-activeLine,
+#code .cm-activeLineGutter {
+  background: color-mix(in srgb, var(--orca-muted) 60%, transparent);
+}
+
+#code .cm-content {
+  caret-color: var(--orca-foreground);
+}
+
+#code .cm-cursor {
+  border-left-color: var(--orca-foreground);
+}
+
+#code .cm-panels {
+  color: inherit;
+  background: var(--orca-card);
+  border-color: var(--orca-border);
+}
+
+#code .cm-searchMatch {
+  background: color-mix(in srgb, var(--orca-primary) 30%, transparent);
+  outline: 0;
+}
+
+#code .cm-searchMatch-selected {
+  background: color-mix(in srgb, var(--orca-primary) 60%, transparent);
+}
+
+/* ZPL tokens: Dark+ / Light+ palettes, picked by the light/dark class Orca puts on <html>. */
+.zpl-format {
+  color: #af00db;
+  font-weight: 600;
+}
+.zpl-command {
+  color: #0000ff;
+}
+.zpl-data {
+  color: #a31515;
+}
+.zpl-comment {
+  color: #008000;
+  font-style: italic;
+}
+.zpl-number {
+  color: #098658;
+}
+.zpl-param {
+  color: #267f99;
+}
+.dark .zpl-format {
+  color: #c586c0;
+}
+.dark .zpl-command {
+  color: #569cd6;
+}
+.dark .zpl-data {
+  color: #ce9178;
+}
+.dark .zpl-comment {
+  color: #6a9955;
+}
+.dark .zpl-number {
+  color: #b5cea8;
+}
+.dark .zpl-param {
+  color: #4ec9b0;
+}
+
+#preview {
+  overflow: auto;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  background: var(--orca-muted);
+}
+
+#preview img {
+  max-width: 100%;
+  background: #fff;
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.3);
+}
