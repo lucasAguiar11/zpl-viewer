@@ -1,6 +1,6 @@
 import { assert, test } from 'orca/testing'
 import { StringStream } from '../vendor/codemirror.js'
-import { zplParser } from './zpl'
+import { labelDots, zplParser } from './zpl'
 
 function tokens(...lines: string[]) {
   const state = zplParser.startState!(2)
@@ -49,4 +49,10 @@ test('field data continues on the next line and a bare caret never stalls', () =
     ['^', 'string'],
     ['^FS', 'keyword']
   ])
+})
+
+test('label size comes from ^PW and ^LL, in dots, when the file sets them', () => {
+  assert.deepEqual(labelDots('^XA\n^PON\n^PW421\n^LL283\n^LH0,0\n^XZ'), { width: 421, height: 283 })
+  assert.deepEqual(labelDots('^XA^pw 812^XZ'), { width: 812, height: undefined })
+  assert.deepEqual(labelDots('^XA^LH0,0^FDLL99^FS^XZ'), { width: undefined, height: undefined })
 })

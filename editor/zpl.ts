@@ -5,6 +5,13 @@ interface ZplState {
   field: 'string' | 'comment' | null
 }
 
+/** The label size a ZPL file sets itself, in dots: ^PW (print width) and ^LL (label length). */
+// shortcut: reads the first ^PW/^LL for every label; a file mixing sizes renders all of them at the first one.
+export function labelDots(zpl: string): { width?: number; height?: number } {
+  const dots = (command: string) => Number(new RegExp(`\\^${command}\\s*(\\d+)`, 'i').exec(zpl)?.[1]) || undefined
+  return { width: dots('PW'), height: dots('LL') }
+}
+
 // shortcut: assumes the default ^ and ~ prefixes; labels that change them with ^CC/~CC/^CT/~CT highlight as plain text.
 export const zplParser: StreamParser<ZplState> = {
   name: 'zpl',

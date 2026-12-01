@@ -12,7 +12,7 @@ import {
 } from '../vendor/codemirror.js'
 import { init, zplToBase64MultipleAsync } from '../vendor/zpl-renderer.js'
 import { start } from './sync'
-import { zpl } from './zpl'
+import { labelDots, zpl } from './zpl'
 
 const css = document.createElement('link')
 css.rel = 'stylesheet'
@@ -41,22 +41,39 @@ const byId = <T extends HTMLElement>(id: string) => document.getElementById(id) 
 const code = byId<HTMLElement>('code')
 const preview = byId<HTMLElement>('preview')
 const status = byId<HTMLElement>('status')
-const size = [byId<HTMLInputElement>('width'), byId<HTMLInputElement>('height'), byId<HTMLSelectElement>('dpmm')]
+const widthInput = byId<HTMLInputElement>('width')
+const heightInput = byId<HTMLInputElement>('height')
+const dpmmSelect = byId<HTMLSelectElement>('dpmm')
+const size = [widthInput, heightInput, dpmmSelect]
 
 const ready = init({ wasmUrl: new URL('../vendor/zebrash.wasm', import.meta.url) })
 let rendering: Promise<void> | undefined
 let dirty = false
 
 async function paint() {
-  const [width, height, dpmm] = size.map((input) => Number(input.value))
+  const text = view.state.doc.toString()
+  const dpmm = Number(dpmmSelect.value)
+  const dots = labelDots(text)
+  // ^PW/^LL are the label's real size; the toolbar only fills in what the file leaves out.
+  const [width, height] = (
+    [
+      [widthInput, dots.width, 'PW'],
+      [heightInput, dots.height, 'LL']
+    ] as const
+  ).map(([input, fromFile, command]) => {
+    input.disabled = fromFile !== undefined
+    input.title = fromFile === undefined ? '' : `Set by ^${command}${fromFile} in the file`
+    input.value = fromFile === undefined ? (localStorage.getItem(input.id) ?? input.defaultValue) : (fromFile / dpmm).toFixed(1)
+    return fromFile === undefined ? Number(input.value) : fromFile / dpmm
+  })
   try {
     await ready
-    const labels = await zplToBase64MultipleAsync(view.state.doc.toString(), width, height, dpmm)
+    const labels = await zplToBase64MultipleAsync(text, width, height, dpmm)
     preview.replaceChildren(
       ...labels.map((png, i) => Object.assign(new Image(), { src: `data:image/png;base64,${png}`, alt: `Label ${i + 1}` }))
     )
     status.className = ''
-    status.textContent = labels.length === 1 ? '1 label' : `${labels.length} labels`
+    status.textContent = `${labels.length === 1 ? '1 label' : `${labels.length} labels`} · ${width.toFixed(1)} × ${height.toFixed(1)} mm`
   } catch (error) {
     status.className = 'error'
     status.textContent = error instanceof Error ? error.message : String(error)
@@ -75,7 +92,7 @@ function render() {
   })()
 }
 
-// Label size is per machine, not per file: ZPL has no reliable way to carry it.
+// Toolbar size is per machine: the fallback for files without ^PW/^LL.
 for (const input of size) {
   input.value = localStorage.getItem(input.id) ?? input.value
   input.addEventListener('change', () => {

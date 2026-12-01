@@ -40,6 +40,11 @@ header input {
   width: 5em;
 }
 
+header input:disabled {
+  color: var(--orca-muted-foreground);
+  cursor: help;
+}
+
 #code .cm-panel.cm-search {
   padding: 6px 8px;
   font: 12px var(--orca-font-sans, system-ui, sans-serif);
