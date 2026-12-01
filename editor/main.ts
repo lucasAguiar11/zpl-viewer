@@ -35,7 +35,14 @@ root.innerHTML = `
   <nav id="samples" aria-label="Sample data" hidden></nav>
   <main>
     <div id="code" aria-label="ZPL code"></div>
-    <section id="preview" aria-label="Rendered labels"></section>
+    <div id="viewer">
+      <section id="preview" class="fit" aria-label="Rendered labels"></section>
+      <div id="zoom" role="toolbar" aria-label="Zoom">
+        <button id="zoom-out" title="Zoom out (−)" aria-label="Zoom out">−</button>
+        <button id="zoom-level" title="Fit (0) / actual size (1)">Fit</button>
+        <button id="zoom-in" title="Zoom in (+)" aria-label="Zoom in">+</button>
+      </div>
+    </div>
   </main>`
 
 const byId = <T extends HTMLElement>(id: string) => document.getElementById(id) as T
@@ -47,6 +54,7 @@ const widthInput = byId<HTMLInputElement>('width')
 const heightInput = byId<HTMLInputElement>('height')
 const dpmmSelect = byId<HTMLSelectElement>('dpmm')
 const size = [widthInput, heightInput, dpmmSelect]
+const zoomLevel = byId<HTMLButtonElement>('zoom-level')
 
 const ready = init({ wasmUrl: new URL('../vendor/zebrash.wasm', import.meta.url) })
 let rendering: Promise<void> | undefined
@@ -98,10 +106,15 @@ async function paint() {
   })
   try {
     await ready
-    const labels = await zplToBase64MultipleAsync(text, width, height, dpmm)
+    // Grayscale keeps the renderer's anti-aliasing: small text stays readable when zoomed; bars come out the same.
+    const labels = await zplToBase64MultipleAsync(text, width, height, dpmm, { grayscaleOutput: true })
     preview.replaceChildren(
-      ...labels.map((png, i) => Object.assign(new Image(), { src: `data:image/png;base64,${png}`, alt: `Label ${i + 1}` }))
+      ...labels.map((png, i) =>
+        Object.assign(new Image(), { src: `data:image/png;base64,${png}`, alt: `Label ${i + 1}`, draggable: false })
+      )
     )
+    labelWidth = width
+    applyZoom()
     status.className = ''
     status.textContent = `${labels.length === 1 ? '1 label' : `${labels.length} labels`} · ${width.toFixed(1)} × ${height.toFixed(1)} mm`
   } catch (error) {
@@ -130,6 +143,96 @@ for (const input of size) {
     render()
   })
 }
+
+// Zoom like a PDF viewer: 100% is the label's real size on screen (CSS mm), 'fit' shows each label whole.
+const pxPerMm = 96 / 25.4
+const steps = [0.25, 0.5, 0.75, 1, 1.5, 2, 3, 4, 6, 8]
+let zoom: number | 'fit' = 'fit'
+let labelWidth = 0
+
+function currentScale() {
+  if (zoom !== 'fit') return zoom
+  const img = preview.querySelector('img')
+  return img && labelWidth ? img.clientWidth / (labelWidth * pxPerMm) : 1
+}
+
+function applyZoom() {
+  preview.classList.toggle('fit', zoom === 'fit')
+  for (const img of preview.querySelectorAll('img')) img.style.width = zoom === 'fit' ? '' : `${labelWidth * zoom}mm`
+  zoomLevel.textContent = zoom === 'fit' ? 'Fit' : `${Math.round(zoom * 100)}%`
+}
+
+/** Keeps the point under `anchor` (client coordinates; default the pane's center) in place. */
+function setZoom(next: number | 'fit', anchor?: { x: number; y: number }) {
+  const before = currentScale()
+  const box = preview.getBoundingClientRect()
+  const x = (anchor?.x ?? box.left + box.width / 2) - box.left
+  const y = (anchor?.y ?? box.top + box.height / 2) - box.top
+  const contentX = preview.scrollLeft + x
+  const contentY = preview.scrollTop + y
+  zoom = next === 'fit' ? 'fit' : Math.min(8, Math.max(0.1, next))
+  applyZoom()
+  if (zoom === 'fit') return
+  preview.scrollLeft = (contentX * zoom) / before - x
+  preview.scrollTop = (contentY * zoom) / before - y
+}
+
+function step(direction: 1 | -1) {
+  const scale = currentScale()
+  const next = direction > 0 ? steps.find((z) => z > scale + 0.01) : steps.filter((z) => z < scale - 0.01).at(-1)
+  setZoom(next ?? (direction > 0 ? steps.at(-1)! : steps[0]))
+}
+
+byId('zoom-in').addEventListener('click', () => step(1))
+byId('zoom-out').addEventListener('click', () => step(-1))
+zoomLevel.addEventListener('click', () => setZoom(zoom === 'fit' ? 1 : 'fit'))
+preview.addEventListener(
+  'wheel',
+  (event) => {
+    // A trackpad pinch arrives as ctrl+wheel; plain wheel keeps scrolling.
+    if (!event.ctrlKey && !event.metaKey) return
+    event.preventDefault()
+    setZoom(currentScale() * Math.exp(-event.deltaY * 0.01), { x: event.clientX, y: event.clientY })
+  },
+  { passive: false }
+)
+// Orca keeps Cmd/Ctrl +, - and 0 for its own window zoom, so the preview takes the bare keys once clicked.
+preview.tabIndex = 0
+preview.addEventListener('keydown', (event) => {
+  if (event.altKey || event.metaKey || event.ctrlKey) return
+  if (event.key === '=' || event.key === '+') step(1)
+  else if (event.key === '-') step(-1)
+  else if (event.key === '0') setZoom('fit')
+  else if (event.key === '1') setZoom(1)
+  else return
+  event.preventDefault()
+})
+// Drag to pan, like a PDF viewer's hand tool.
+preview.addEventListener('pointerdown', (event) => {
+  if (event.button !== 0) return
+  const start = { x: event.clientX, y: event.clientY, left: preview.scrollLeft, top: preview.scrollTop }
+  const stop = new AbortController()
+  preview.setPointerCapture(event.pointerId)
+  preview.classList.add('panning')
+  preview.addEventListener(
+    'pointermove',
+    (move) => {
+      preview.scrollLeft = start.left - (move.clientX - start.x)
+      preview.scrollTop = start.top - (move.clientY - start.y)
+    },
+    { signal: stop.signal }
+  )
+  for (const type of ['pointerup', 'pointercancel'] as const) {
+    preview.addEventListener(
+      type,
+      () => {
+        stop.abort()
+        preview.classList.remove('panning')
+      },
+      { signal: stop.signal }
+    )
+  }
+})
 
 const doc = await start()
 const dark = new Compartment()

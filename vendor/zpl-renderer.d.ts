@@ -4,5 +4,6 @@ export declare function zplToBase64MultipleAsync(
   zpl: string,
   widthMm?: number,
   heightMm?: number,
-  dpmm?: number
+  dpmm?: number,
+  options?: { grayscaleOutput?: boolean; enableInvertedLabels?: boolean }
 ): Promise<string[]>

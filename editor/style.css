@@ -203,20 +203,77 @@ main {
   color: #4ec9b0;
 }
 
+#viewer {
+  position: relative;
+  display: flex;
+  min-height: 0;
+}
+
 #preview {
+  flex: 1;
   overflow: auto;
-  padding: 16px;
+  /* Bottom room for the zoom controls. */
+  padding: 16px 16px 56px;
   display: flex;
   flex-direction: column;
-  align-items: center;
+  /* Not `center`: a zoomed label wider than the pane must scroll to its left edge. */
+  align-items: flex-start;
   gap: 16px;
   background: var(--orca-muted);
 }
 
+#preview:not(.fit) {
+  cursor: grab;
+  user-select: none;
+}
+
+#preview.panning {
+  cursor: grabbing;
+}
+
 #preview img {
-  max-width: 100%;
-  /* Whole label in view: viewport minus the toolbar and the preview padding. */
-  max-height: calc(100vh - 72px);
+  flex-shrink: 0;
+  margin: 0 auto;
   background: #fff;
   box-shadow: 0 1px 4px rgb(0 0 0 / 0.3);
+}
+
+#preview.fit img {
+  max-width: 100%;
+  max-height: 100%;
+}
+
+#zoom {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  color: var(--orca-popover-foreground);
+  background: var(--orca-popover);
+  border: 1px solid var(--orca-border);
+  border-radius: calc(var(--orca-radius) + 2px);
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.25);
+}
+
+#zoom button {
+  min-width: 28px;
+  height: 24px;
+  padding: 0 6px;
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  border-radius: var(--orca-radius);
+  cursor: pointer;
+}
+
+#zoom button:hover {
+  background: var(--orca-accent);
+}
+
+#zoom-level {
+  min-width: 52px;
+  font-variant-numeric: tabular-nums;
 }
