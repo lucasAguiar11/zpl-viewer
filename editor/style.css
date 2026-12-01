@@ -26,7 +26,8 @@ header {
 }
 
 input,
-select {
+select,
+#code .cm-button {
   font: inherit;
   color: inherit;
   background: var(--orca-background);
@@ -35,8 +36,34 @@ select {
   padding: 2px 4px;
 }
 
-input {
+header input {
   width: 5em;
+}
+
+#code .cm-panel.cm-search {
+  padding: 6px 8px;
+  font: 12px var(--orca-font-sans, system-ui, sans-serif);
+}
+
+#code .cm-panel.cm-search label {
+  font-size: inherit;
+}
+
+#code .cm-panel.cm-search input[type='checkbox'] {
+  accent-color: var(--orca-primary);
+}
+
+#code .cm-button {
+  padding: 2px 8px;
+  background-image: none;
+}
+
+#code .cm-button:hover {
+  background: var(--orca-accent);
+}
+
+#code .cm-panel.cm-search button[name='close'] {
+  color: var(--orca-muted-foreground);
 }
 
 #status {
@@ -160,6 +187,8 @@ main {
 
 #preview img {
   max-width: 100%;
+  /* Whole label in view: viewport minus the toolbar and the preview padding. */
+  max-height: calc(100vh - 72px);
   background: #fff;
   box-shadow: 0 1px 4px rgb(0 0 0 / 0.3);
 }
