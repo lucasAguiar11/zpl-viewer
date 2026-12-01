@@ -12,6 +12,20 @@ export function labelDots(zpl: string): { width?: number; height?: number } {
   return { width: dots('PW'), height: dots('LL') }
 }
 
+// Mustache/Handlebars variables: {{name}}, {{&name}}, {{{name}}}.
+// shortcut: sections ({{#list}}…{{/list}}) and partials stay as written; add them if a template needs them.
+const placeholder = /\{\{\{?\s*&?\s*([\w.-]+)\s*\}?\}\}/g
+
+/** Placeholder names in the order they first appear, each once. */
+export function placeholders(zpl: string): string[] {
+  return [...new Set(Array.from(zpl.matchAll(placeholder), (match) => match[1]))]
+}
+
+/** Replaces each placeholder that has a non-empty value; the rest stay visible as written. */
+export function fillPlaceholders(zpl: string, values: Record<string, string>): string {
+  return zpl.replace(placeholder, (match, name: string) => values[name] || match)
+}
+
 // shortcut: assumes the default ^ and ~ prefixes; labels that change them with ^CC/~CC/^CT/~CT highlight as plain text.
 export const zplParser: StreamParser<ZplState> = {
   name: 'zpl',

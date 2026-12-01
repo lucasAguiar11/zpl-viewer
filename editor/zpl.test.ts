@@ -1,6 +1,6 @@
 import { assert, test } from 'orca/testing'
 import { StringStream } from '../vendor/codemirror.js'
-import { labelDots, zplParser } from './zpl'
+import { fillPlaceholders, labelDots, placeholders, zplParser } from './zpl'
 
 function tokens(...lines: string[]) {
   const state = zplParser.startState!(2)
@@ -55,4 +55,13 @@ test('label size comes from ^PW and ^LL, in dots, when the file sets them', () =
   assert.deepEqual(labelDots('^XA\n^PON\n^PW421\n^LL283\n^LH0,0\n^XZ'), { width: 421, height: 283 })
   assert.deepEqual(labelDots('^XA^pw 812^XZ'), { width: 812, height: undefined })
   assert.deepEqual(labelDots('^XA^LH0,0^FDLL99^FS^XZ'), { width: undefined, height: undefined })
+})
+
+test('placeholders: every mustache form, each name once, empty values left as written', () => {
+  const template = '^FD{{imei1}}^FS^FD{{ imei1 }}^FS^FD{{{serial}}}^FS^PQ{{&copies}}'
+  assert.deepEqual(placeholders(template), ['imei1', 'serial', 'copies'])
+  assert.equal(
+    fillPlaceholders(template, { imei1: '356938035643809', serial: '', copies: '2' }),
+    '^FD356938035643809^FS^FD356938035643809^FS^FD{{{serial}}}^FS^PQ2'
+  )
 })

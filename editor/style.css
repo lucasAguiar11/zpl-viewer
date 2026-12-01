@@ -25,6 +25,29 @@ header {
   border-bottom: 1px solid var(--orca-border);
 }
 
+#samples {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  align-items: center;
+  padding: 6px 12px;
+  border-bottom: 1px solid var(--orca-border);
+  font-size: 12px;
+}
+
+#samples[hidden] {
+  display: none;
+}
+
+#samples > span {
+  color: var(--orca-muted-foreground);
+}
+
+#samples input {
+  width: 12em;
+  font-family: var(--orca-font-mono, ui-monospace, monospace);
+}
+
 input,
 select,
 #code .cm-button {

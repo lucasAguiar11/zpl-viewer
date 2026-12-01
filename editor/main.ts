@@ -12,7 +12,7 @@ import {
 } from '../vendor/codemirror.js'
 import { init, zplToBase64MultipleAsync } from '../vendor/zpl-renderer.js'
 import { start } from './sync'
-import { labelDots, zpl } from './zpl'
+import { fillPlaceholders, labelDots, placeholders, zpl } from './zpl'
 
 const css = document.createElement('link')
 css.rel = 'stylesheet'
@@ -32,6 +32,7 @@ root.innerHTML = `
     </select></label>
     <span id="status"></span>
   </header>
+  <nav id="samples" aria-label="Sample data" hidden></nav>
   <main>
     <div id="code" aria-label="ZPL code"></div>
     <section id="preview" aria-label="Rendered labels"></section>
@@ -41,6 +42,7 @@ const byId = <T extends HTMLElement>(id: string) => document.getElementById(id) 
 const code = byId<HTMLElement>('code')
 const preview = byId<HTMLElement>('preview')
 const status = byId<HTMLElement>('status')
+const samples = byId<HTMLElement>('samples')
 const widthInput = byId<HTMLInputElement>('width')
 const heightInput = byId<HTMLInputElement>('height')
 const dpmmSelect = byId<HTMLSelectElement>('dpmm')
@@ -50,8 +52,36 @@ const ready = init({ wasmUrl: new URL('../vendor/zebrash.wasm', import.meta.url)
 let rendering: Promise<void> | undefined
 let dirty = false
 
+// One field per placeholder, rebuilt only when the set of names changes so typing in a field keeps focus.
+// Values are kept by name, not by file: imei1 typed once fills every template that uses it.
+function showSamples(names: string[]) {
+  if (samples.dataset.names === names.join()) return
+  samples.dataset.names = names.join()
+  samples.hidden = names.length === 0
+  samples.replaceChildren(
+    Object.assign(document.createElement('span'), { textContent: 'Sample data' }),
+    ...names.map((name) => {
+      const input = Object.assign(document.createElement('input'), {
+        value: localStorage.getItem(`sample:${name}`) ?? '',
+        placeholder: `{{${name}}}`
+      })
+      input.addEventListener('input', () => {
+        localStorage.setItem(`sample:${name}`, input.value)
+        render()
+      })
+      const label = document.createElement('label')
+      label.append(name, ' ', input)
+      return label
+    })
+  )
+}
+
 async function paint() {
-  const text = view.state.doc.toString()
+  const source = view.state.doc.toString()
+  const names = placeholders(source)
+  showSamples(names)
+  // Samples fill only what is rendered; the file keeps its placeholders.
+  const text = fillPlaceholders(source, Object.fromEntries(names.map((name) => [name, localStorage.getItem(`sample:${name}`) ?? ''])))
   const dpmm = Number(dpmmSelect.value)
   const dots = labelDots(text)
   // ^PW/^LL are the label's real size; the toolbar only fills in what the file leaves out.
