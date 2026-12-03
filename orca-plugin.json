@@ -3,7 +3,7 @@
   "manifestVersion": 2,
   "id": "zpl-viewer",
   "name": "ZPL Viewer",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Preview Zebra ZPL labels offline as you type: syntax highlighting, search, PDF-style zoom and sample data for template placeholders.",
   "author": {
     "name": "Lucas Aguiar",
