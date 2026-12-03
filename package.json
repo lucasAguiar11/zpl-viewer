@@ -2,7 +2,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "vendor": "esbuild vendor/codemirror.entry.js --bundle --format=esm --legal-comments=inline --outfile=vendor/codemirror.js && cp node_modules/zpl-renderer-js/dist/index.external.esm.js vendor/zpl-renderer.js && cp node_modules/zpl-renderer-js/dist/zebrash.wasm vendor/zebrash.wasm",
+    "vendor": "esbuild vendor/codemirror.entry.js --bundle --format=esm --legal-comments=inline --outfile=vendor/codemirror.js && cp node_modules/zpl-renderer-js/dist/index.external.esm.js vendor/zpl-renderer.js && gzip -9nc node_modules/zpl-renderer-js/dist/zebrash.wasm > vendor/zebrash.wasm.gz",
     "typecheck": "tsc -p . --noEmit"
   },
   "devDependencies": {

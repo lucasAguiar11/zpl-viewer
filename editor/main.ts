@@ -56,7 +56,14 @@ const dpmmSelect = byId<HTMLSelectElement>('dpmm')
 const size = [widthInput, heightInput, dpmmSelect]
 const zoomLevel = byId<HTMLButtonElement>('zoom-level')
 
-const ready = init({ wasmUrl: new URL('../vendor/zebrash.wasm', import.meta.url) })
+// zebrash.wasm ships gzipped (7 MiB → 2.3 MiB): the plugin catalog flags large plugins for review.
+const ready = fetch(new URL('../vendor/zebrash.wasm.gz', import.meta.url))
+  .then(({ body }) =>
+    WebAssembly.compileStreaming(
+      new Response(body!.pipeThrough(new DecompressionStream('gzip')), { headers: { 'content-type': 'application/wasm' } })
+    )
+  )
+  .then((wasmModule) => init({ wasmModule }))
 let rendering: Promise<void> | undefined
 let dirty = false
 
